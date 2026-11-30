@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AURA — Modern Lifestyle & Tech Store</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    .drawer-transition { transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-stone-50 text-stone-900 antialiased">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-stone-900 text-white px-5 py-3 rounded-xl shadow-lg flex items-center gap-3 text-sm font-medium">
+    <span id="toast-icon">✓</span>
+    <span id="toast-msg">Added to cart</span>
+  </div>
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-stone-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand -->
+      <a href="#" class="text-2xl font-bold tracking-tight text-stone-900 flex items-center gap-2">
+        <span class="w-3 h-3 rounded-full bg-amber-600 inline-block"></span> AURA
+      </a>
+
+      <!-- Search Bar -->
+      <div class="flex-1 max-w-md hidden sm:block">
+        <div class="relative">
+          <input type="text" id="searchInput" placeholder="Search products, categories..." 
+            class="w-full bg-stone-100 border border-transparent focus:border-stone-300 focus:bg-white rounded-full py-2 pl-10 pr-4 text-sm outline-none transition" />
+          <svg class="w-4 h-4 text-stone-400 absolute left-3.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-3">
+        <button onclick="toggleDrawer('wishlist')" class="relative p-2 text-stone-700 hover:bg-stone-100 rounded-full transition" title="Wishlist">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+          </svg>
+          <span id="wishlist-count" class="absolute -top-0.5 -right-0.5 bg-amber-600 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">0</span>
+        </button>
+
+        <button onclick="toggleDrawer('cart')" class="relative p-2 text-stone-700 hover:bg-stone-100 rounded-full transition" title="Shopping Cart">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+          </svg>
+          <span id="cart-count" class="absolute -top-0.5 -right-0.5 bg-stone-900 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Search -->
+    <div class="px-4 pb-3 sm:hidden">
+      <input type="text" id="mobileSearchInput" placeholder="Search products..." 
+        class="w-full bg-stone-100 rounded-full py-2 px-4 text-sm outline-none" />
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="bg-stone-900 text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24 grid md:grid-cols-2 gap-10 items-center">
+      <div>
+        <span class="inline-block px-3 py-1 bg-amber-600/20 text-amber-400 text-xs font-semibold uppercase tracking-wider rounded-full mb-4">New Season Collection</span>
+        <h1 class="text-4xl md:text-5xl font-bold tracking-tight leading-tight mb-4">
+          Elevated essentials for everyday living.
+        </h1>
+        <p class="text-stone-300 text-base md:text-lg mb-8 max-w-lg">
+          Minimalist audio gear, handcrafted workspace accessories, and timeless everyday carry designed for durability.
+        </p>
+        <div class="flex flex-wrap gap-4">
+          <a href="#catalog" class="px-6 py-3 bg-white text-stone-900 font-semibold rounded-full hover:bg-stone-200 transition">Shop Collection</a>
+          <button onclick="applyPromoQuick()" class="px-6 py-3 border border-stone-700 text-stone-200 font-medium rounded-full hover:border-stone-500 transition">
+            Use Code: <span class="text-amber-400 font-semibold">AURA20</span> (20% Off)
+          </button>
+        </div>
+      </div>
+      <div class="relative">
+        <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80" alt="Featured Headphones" class="rounded-2xl shadow-2xl object-cover w-full h-80 md:h-96" />
+        <div class="absolute bottom-4 left-4 bg-white/95 backdrop-blur text-stone-900 p-4 rounded-xl shadow-lg">
+          <p class="text-xs text-stone-500 font-medium">Bestseller</p>
+          <p class="font-bold text-sm">Studio Wireless ANC</p>
+          <p class="text-amber-700 font-semibold text-sm">₹14,999</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Filters & Catalog -->
+  <main id="catalog" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-8 border-b border-stone-200">
+      <!-- Category Tabs -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar" id="categoryFilters">
+        <button data-cat="All" class="cat-btn active px-4 py-2 rounded-full text-sm font-medium bg-stone-900 text-white transition">All</button>
+        <button data-cat="Audio" class="cat-btn px-4 py-2 rounded-full text-sm font-medium bg-white border border-stone-200 text-stone-700 hover:bg-stone-100 transition">Audio</button>
+        <button data-cat="Workspace" class="cat-btn px-4 py-2 rounded-full text-sm font-medium bg-white border border-stone-200 text-stone-700 hover:bg-stone-100 transition">Workspace</button>
+        <button data-cat="Everyday Carry" class="cat-btn px-4 py-2 rounded-full text-sm font-medium bg-white border border-stone-200 text-stone-700 hover:bg-stone-100 transition">Everyday Carry</button>
+        <button data-cat="Home" class="cat-btn px-4 py-2 rounded-full text-sm font-medium bg-white border border-stone-200 text-stone-700 hover:bg-stone-100 transition">Home</button>
+      </div>
+
+      <!-- Sort & Price Filter -->
+      <div class="flex items-center gap-3">
+        <select id="sortSelect" class="bg-white border border-stone-200 rounded-lg px-3 py-2 text-sm text-stone-700 outline-none">
+          <option value="featured">Sort: Featured</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+          <option value="rating">Top Rated</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Product Grid -->
+    <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-8"></div>
+    <div id="emptyState" class="hidden text-center py-16">
+      <p class="text-stone-500 text-lg">No products found matching your search or filter.</p>
+      <button onclick="resetFilters()" class="mt-4 px-5 py-2 bg-stone-900 text-white rounded-full text-sm">Reset Filters</button>
+    </div>
+  </main>
+
+  <!-- Quick View Modal -->
+  <div id="quickViewModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl relative animate-fade-in">
+      <button onclick="closeQuickView()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-700 font-bold">✕</button>
+      <div id="quickViewContent" class="grid md:grid-cols-2"></div>
+    </div>
+  </div>
+
+  <!-- Slide-over Backdrop -->
+  <div id="drawerBackdrop" onclick="closeAllDrawers()" class="fixed inset-0 z-40 bg-black/50 hidden transition-opacity"></div>
+
+  <!-- Cart Drawer -->
+  <aside id="cartDrawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white shadow-2xl transform translate-x-full drawer-transition flex flex-col">
+    <div class="p-5 border-b border-stone-200 flex items-center justify-between">
+      <h2 class="text-lg font-bold">Your Cart</h2>
+      <button onclick="closeAllDrawers()" class="p-1.5 hover:bg-stone-100 rounded-full">✕</button>
+    </div>
+
+    <div id="cartItems" class="flex-1 overflow-y-auto p-5 space-y-4"></div>
+
+    <div id="cartFooter" class="p-5 border-t border-stone-200 bg-stone-50 space-y-4">
+      <!-- Promo Input -->
+      <div class="flex gap-2">
+        <input type="text" id="promoInput" placeholder="Promo code (try AURA20)" class="flex-1 bg-white border border-stone-300 rounded-lg px-3 py-2 text-sm uppercase outline-none" />
+        <button onclick="applyPromo()" class="px-4 py-2 bg-stone-800 text-white text-sm font-medium rounded-lg hover:bg-stone-700">Apply</button>
+      </div>
+      <div class="space-y-1.5 text-sm">
+        <div class="flex justify-between text-stone-600"><span>Subtotal</span><span id="cartSubtotal">₹0</span></div>
+        <div id="discountRow" class="flex justify-between text-emerald-600 hidden"><span>Discount (20%)</span><span id="cartDiscount">-₹0</span></div>
+        <div class="flex justify-between text-stone-600"><span>Shipping</span><span id="cartShipping">Free</span></div>
+        <div class="flex justify-between font-bold text-base pt-2 border-t border-stone-200"><span>Total</span><span id="cartTotal">₹0</span></div>
+      </div>
+      <button onclick="openCheckout()" class="w-full py-3 bg-stone-900 text-white font-semibold rounded-xl hover:bg-stone-800 transition">Proceed to Checkout</button>
+    </div>
+  </aside>
+
+  <!-- Wishlist Drawer -->
+  <aside id="wishlistDrawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white shadow-2xl transform translate-x-full drawer-transition flex flex-col">
+    <div class="p-5 border-b border-stone-200 flex items-center justify-between">
+      <h2 class="text-lg font-bold">Saved Wishlist</h2>
+      <button onclick="closeAllDrawers()" class="p-1.5 hover:bg-stone-100 rounded-full">✕</button>
+    </div>
+    <div id="wishlistItems" class="flex-1 overflow-y-auto p-5 space-y-4"></div>
+  </aside>
+
+  <!-- Checkout Modal -->
+  <div id="checkoutModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+      <button onclick="closeCheckout()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-stone-100 flex items-center justify-center">✕</button>
+      <div id="checkoutBody"></div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-stone-200 mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-stone-500">
+      <p class="font-semibold text-stone-900">AURA Store</p>
+      <p>Free shipping on orders above ₹2,000 • 30-day easy returns</p>
+    </div>
+  </footer>
+
+  <script>
+    const PRODUCTS = [
+      { id: 1, name: "Studio Wireless ANC Headphones", category: "Audio", price: 14999, rating: 4.9, img: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80", desc: "Active noise cancellation with 40-hour battery life and memory foam ear cushions." },
+      { id: 2, name: "Mechanical Tactile Keyboard", category: "Workspace", price: 8499, rating: 4.8, img: "https://images.unsplash.com/photo-1595225476474-87563907a212?auto=format&fit=crop&w=600&q=80", desc: "Aluminum chassis wireless mechanical keyboard with hot-swappable tactile switches." },
+      { id: 3, name: "Minimalist Leather Weekender", category: "Everyday Carry", price: 11299, rating: 4.7, img: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=600&q=80", desc: "Full-grain vegetable-tanned leather travel bag with dedicated padded laptop compartment." },
+      { id: 4, name: "Ceramic Pour-Over Coffee Set", category: "Home", price: 3299, rating: 4.9, img: "https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=600&q=80", desc: "Hand-glazed matte stoneware dripper and server designed for optimal extraction." },
+      { id: 5, name: "Hi-Fi Bookshelf Speakers", category: "Audio", price: 18999, rating: 4.8, img: "https://images.unsplash.com/photo-1545454675-3531b543be5d?auto=format&fit=crop&w=600&q=80", desc: "Warm walnut acoustic cabinet speakers with Bluetooth 5.3 and optical inputs." },
+      { id: 6, name: "Walnut Monitor Riser Stand", category: "Workspace", price: 4599, rating: 4.6, img: "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&w=600&q=80", desc: "Ergonomic solid American walnut desk shelf with hidden cable management." },
+      { id: 7, name: "Insulated Matte Flask 750ml", category: "Everyday Carry", price: 1899, rating: 4.7, img: "https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=600&q=80", desc: "Double-wall vacuum insulated stainless steel bottle keeping drinks cold for 24h." },
+      { id: 8, name: "Architectural Desk Lamp", category: "Home", price: 5499, rating: 4.8, img: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=600&q=80", desc: "Stepless dimming warm-to-cool LED task lamp with weighted anodized base." }
+    ];
+
+    let cart = JSON.parse(localStorage.getItem('aura_cart')) || [];
+    let wishlist = JSON.parse(localStorage.getItem('aura_wishlist')) || [];
+    let currentCategory = 'All';
+    let searchQuery = '';
+    let sortBy = 'featured';
+    let discountApplied = false;
+
+    const formatINR = (num) => '₹' + num.toLocaleString('en-IN');
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 2400);
+    }
+
+    function saveState() {
+      localStorage.setItem('aura_cart', JSON.stringify(cart));
+      localStorage.setItem('aura_wishlist', JSON.stringify(wishlist));
+      updateBadges();
+    }
+
+    function updateBadges() {
+      document.getElementById('cart-count').textContent = cart.reduce((sum, item) => sum + item.qty, 0);
+      document.getElementById('wishlist-count').textContent = wishlist.length;
+    }
+
+    function renderProducts() {
+      let filtered = PRODUCTS.filter(p => {
+        const matchesCat = currentCategory === 'All' || p.category === currentCategory;
+        const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase()) || p.category.toLowerCase().includes(searchQuery.toLowerCase());
+        return matchesCat && matchesSearch;
+      });
+
+      if (sortBy === 'price-asc') filtered.sort((a, b) => a.price - b.price);
+      if (sortBy === 'price-desc') filtered.sort((a, b) => b.price - a.price);
+      if (sortBy === 'rating') filtered.sort((a, b) => b.rating - a.rating);
+
+      const grid = document.getElementById('productGrid');
+      const empty = document.getElementById('emptyState');
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = filtered.map(p => {
+        const isWished = wishlist.includes(p.id);
+        return `
+          <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden group hover:shadow-lg transition flex flex-col">
+            <div class="relative aspect-square bg-stone-100 overflow-hidden">
+              <img src="${p.img}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500 cursor-pointer" onclick="openQuickView(${p.id})" />
+              <button onclick="toggleWishlist(${p.id})" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 backdrop-blur flex items-center justify-center shadow hover:scale-105 transition ${isWished ? 'text-rose-600' : 'text-stone-600'}">
+                ${isWished ? '♥' : '♡'}
+              </button>
+              <button onclick="openQuickView(${p.id})" class="absolute bottom-3 left-3 right-3 py-2 bg-white/95 backdrop-blur text-stone-900 text-xs font-semibold rounded-lg opacity-0 group-hover:opacity-100 transition shadow">
+                Quick View
+              </button>
+            </div>
+            <div class="p-4 flex-1 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between text-xs text-stone-500 mb-1">
+                  <span>${p.category}</span>
+                  <span>★ ${p.rating}</span>
+                </div>
+                <h3 class="font-semibold text-stone-900 leading-snug mb-2 cursor-pointer hover:text-amber-700" onclick="openQuickView(${p.id})">${p.name}</h3>
+              </div>
+              <div class="flex items-center justify-between pt-3 border-t border-stone-100">
+                <span class="font-bold text-stone-900">${formatINR(p.price)}</span>
+                <button onclick="addToCart(${p.id})" class="px-3.5 py-1.5 bg-stone-900 text-white text-xs font-medium rounded-lg hover:bg-amber-700 transition">
+                  + Add
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addToCart(id) {
+      const existing = cart.find(item => item.id === id);
+      if (existing) existing.qty += 1;
+      else cart.push({ id, qty: 1 });
+      saveState();
+      renderCart();
+      showToast('Added to cart');
+    }
+
+    function updateQty(id, delta) {
+      const item = cart.find(i => i.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
+      saveState();
+      renderCart();
+    }
+
+    function toggleWishlist(id) {
+      if (wishlist.includes(id)) {
+        wishlist = wishlist.filter(w => w !== id);
+        showToast('Removed from wishlist');
+      } else {
+        wishlist.push(id);
+        showToast('Saved to wishlist');
+      }
+      saveState();
+      renderProducts();
+      renderWishlist();
+    }
+
+    function renderCart() {
+      const container = document.getElementById('cartItems');
+      const footer = document.getElementById('cartFooter');
+
+      if (cart.length === 0) {
+        container.innerHTML = `<div class="text-center py-16 text-stone-500">Your cart is currently empty.</div>`;
+        footer.classList.add('hidden');
+        return;
+      }
+      footer.classList.remove('hidden');
+
+      let subtotal = 0;
+      container.innerHTML = cart.map(item => {
+        const p = PRODUCTS.find(prod => prod.id === item.id);
+        subtotal += p.price * item.qty;
+        return `
+          <div class="flex gap-4 items-center bg-stone-50 p-3 rounded-xl border border-stone-200">
+            <img src="${p.img}" class="w-16 h-16 rounded-lg object-cover" />
+            <div class="flex-1">
+              <h4 class="text-sm font-semibold text-stone-900">${p.name}</h4>
+              <p class="text-xs text-stone-500">${formatINR(p.price)}</p>
+              <div class="flex items-center gap-2 mt-2">
+                <button onclick="updateQty(${p.id}, -1)" class="w-6 h-6 rounded bg-white border border-stone-300 text-xs font-bold">-</button>
+                <span class="text-xs font-semibold w-5 text-center">${item.qty}</span>
+                <button onclick="updateQty(${p.id}, 1)" class="w-6 h-6 rounded bg-white border border-stone-300 text-xs font-bold">+</button>
+              </div>
+            </div>
+            <button onclick="updateQty(${p.id}, -${item.qty})" class="text-stone-400 hover:text-rose-600 text-xs">Remove</button>
+          </div>
+        `;
+      }).join('');
+
+      const discount = discountApplied ? Math.round(subtotal * 0.2) : 0;
+      const shipping = (subtotal - discount) >= 2000 ? 0 : 150;
+      const total = subtotal - discount + shipping;
+
+      document.getElementById('cartSubtotal').textContent = formatINR(subtotal);
+      document.getElementById('cartShipping').textContent = shipping === 0 ? 'Free' : formatINR(shipping);
+      if (discountApplied) {
+        document.getElementById('discountRow').classList.remove('hidden');
+        document.getElementById('cartDiscount').textContent = '-' + formatINR(discount);
+      } else {
+        document.getElementById('discountRow').classList.add('hidden');
+      }
+      document.getElementById('cartTotal').textContent = formatINR(total);
+    }
+
+    function renderWishlist() {
+      const container = document.getElementById('wishlistItems');
+      if (wishlist.length === 0) {
+        container.innerHTML = `<div class="text-center py-16 text-stone-500">No items saved in your wishlist yet.</div>`;
+        return;
+      }
+      container.innerHTML = wishlist.map(id => {
+        const p = PRODUCTS.find(prod => prod.id === id);
+        return `
+          <div class="flex gap-4 items-center bg-stone-50 p-3 rounded-xl border border-stone-200">
+            <img src="${p.img}" class="w-16 h-16 rounded-lg object-cover" />
+            <div class="flex-1">
+              <h4 class="text-sm font-semibold">${p.name}</h4>
+              <p class="text-xs text-stone-600 font-medium">${formatINR(p.price)}</p>
+              <button onclick="addToCart(${p.id}); closeAllDrawers();" class="mt-2 text-xs font-semibold text-amber-700 hover:underline">Move to Cart →</button>
+            </div>
+            <button onclick="toggleWishlist(${p.id})" class="text-stone-400 hover:text-rose-600 text-sm">✕</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function applyPromo() {
+      const code = document.getElementById('promoInput').value.trim().toUpperCase();
+      if (code === 'AURA20') {
+        discountApplied = true;
+        renderCart();
+        showToast('20% discount applied!');
+      } else {
+        showToast('Invalid code. Try AURA20');
+      }
+    }
+
+    function applyPromoQuick() {
+      discountApplied = true;
+      renderCart();
+      toggleDrawer('cart');
+      showToast('Code AURA20 applied to your cart!');
+    }
+
+    function openQuickView(id) {
+      const p = PRODUCTS.find(prod => prod.id === id);
+      document.getElementById('quickViewContent').innerHTML = `
+        <img src="${p.img}" class="w-full h-72 md:h-full object-cover" />
+        <div class="p-6 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-amber-700">${p.category}</span>
+            <h2 class="text-2xl font-bold mt-1 mb-2">${p.name}</h2>
+            <p class="text-sm text-stone-500 mb-4">★ ${p.rating} (120+ verified reviews)</p>
+            <p class="text-xl font-bold text-stone-900 mb-4">${formatINR(p.price)}</p>
+            <p class="text-sm text-stone-600 leading-relaxed mb-6">${p.desc}</p>
+          </div>
+          <div class="flex gap-3">
+            <button onclick="addToCart(${p.id}); closeQuickView();" class="flex-1 py-3 bg-stone-900 text-white font-semibold rounded-xl hover:bg-stone-800 transition">Add to Cart</button>
+            <button onclick="toggleWishlist(${p.id})" class="px-4 py-3 border border-stone-300 rounded-xl hover:bg-stone-100">♡</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('quickViewModal').classList.remove('hidden');
+    }
+
+    function closeQuickView() {
+      document.getElementById('quickViewModal').classList.add('hidden');
+    }
+
+    function toggleDrawer(type) {
+      closeAllDrawers();
+      document.getElementById('drawerBackdrop').classList.remove('hidden');
+      if (type === 'cart') {
+        renderCart();
+        document.getElementById('cartDrawer').classList.remove('translate-x-full');
+      } else {
+        renderWishlist();
+        document.getElementById('wishlistDrawer').classList.remove('translate-x-full');
+      }
+    }
+
+    function closeAllDrawers() {
+      document.getElementById('drawerBackdrop').classList.add('hidden');
+      document.getElementById('cartDrawer').classList.add('translate-x-full');
+      document.getElementById('wishlistDrawer').classList.add('translate-x-full');
+    }
+
+    function openCheckout() {
+      closeAllDrawers();
+      const total = document.getElementById('cartTotal').textContent;
+      document.getElementById('checkoutBody').innerHTML = `
+        <h2 class="text-xl font-bold mb-1">Express Checkout</h2>
+        <p class="text-sm text-stone-500 mb-5">Total Payable: <strong class="text-stone-900">${total}</strong></p>
+        <form onsubmit="submitOrder(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold uppercase text-stone-600 mb-1">Full Name</label>
+            <input required type="text" placeholder="Aarav Sharma" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-stone-600 mb-1">Delivery Address</label>
+            <input required type="text" placeholder="Flat 402, Bandra West, Mumbai" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-stone-600 mb-1">Payment Method</label>
+            <select class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm">
+              <option>UPI (GPay / PhonePe / Paytm)</option>
+              <option>Credit / Debit Card</option>
+              <option>Cash on Delivery</option>
+            </select>
+          </div>
+          <button type="submit" class="w-full py-3 bg-emerald-600 text-white font-semibold rounded-xl hover:bg-emerald-700 transition">Place Order (${total})</button>
+        </form>
+      `;
+      document.getElementById('checkoutModal').classList.remove('hidden');
+    }
+
+    function submitOrder(e) {
+      e.preventDefault();
+      const orderId = 'AUR-' + Math.floor(100000 + Math.random() * 900000);
+      cart = [];
+      discountApplied = false;
+      saveState();
+      document.getElementById('checkoutBody').innerHTML = `
+        <div class="text-center py-8">
+          <div class="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-2xl mx-auto mb-4">✓</div>
+          <h2 class="text-2xl font-bold mb-2">Order Confirmed!</h2>
+          <p class="text-sm text-stone-600 mb-4">Order ID: <strong>${orderId}</strong></p>
+          <p class="text-xs text-stone-500 mb-6">Your items will be dispatched within 24 hours.</p>
+          <button onclick="closeCheckout()" class="px-6 py-2.5 bg-stone-900 text-white rounded-full text-sm font-medium">Continue Shopping</button>
+        </div>
+      `;
+    }
+
+    function closeCheckout() {
+      document.getElementById('checkoutModal').classList.add('hidden');
+    }
+
+    function resetFilters() {
+      currentCategory = 'All';
+      searchQuery = '';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('mobileSearchInput').value = '';
+      document.querySelectorAll('.cat-btn').forEach(b => {
+        b.classList.remove('bg-stone-900', 'text-white');
+        b.classList.add('bg-white', 'text-stone-700');
+      });
+      document.querySelector('[data-cat="All"]').classList.add('bg-stone-900', 'text-white');
+      renderProducts();
+    }
+
+    // Event Listeners
+    document.querySelectorAll('.cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cat-btn').forEach(b => {
+          b.classList.remove('bg-stone-900', 'text-white');
+          b.classList.add('bg-white', 'text-stone-700');
+        });
+        btn.classList.remove('bg-white', 'text-stone-700');
+        btn.classList.add('bg-stone-900', 'text-white');
+        currentCategory = btn.dataset.cat;
+        renderProducts();
+      });
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderProducts();
+    });
+
+    document.getElementById('mobileSearchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderProducts();
+    });
+
+    document.getElementById('sortSelect').addEventListener('change', (e) => {
+      sortBy = e.target.value;
+      renderProducts();
+    });
+
+    // Init
+    updateBadges();
+    renderProducts();
+  </script>
+</body>
+</html>
