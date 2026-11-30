@@ -1,0 +1,6 @@
+--Aura Commerce Store Database Scheme / Sample Data
+CREATE TABLE products (
+     id INT PRIMARY KEY,
+     name VARCHAR(100),
+     price DECIMAL(10,2)
+);
